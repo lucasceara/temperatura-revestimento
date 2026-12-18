@@ -7,7 +7,7 @@ e o painel converte, une as campanhas e recalcula todas as análises.
 
 - Lê `.zip` (com `.GBD`, `.csv` ou `.xlsx` dentro, inclusive em subpastas), `.GBD` soltos, os `.csv` do conversor
   e o `GBD_consolidado.xlsx`; une tudo em ordem cronológica e descarta leituras repetidas.
-- Opção de somar o envio aos dados já carregados no painel (para acrescentar uma nova campanha).
+- O painel abre vazio: os dados ficam só na sessão de quem enviou e não são gravados no repositório.
 - Indicadores, série completa, perfil diário, mapa de calor (RdBu), amortecimento e atraso da onda térmica,
   difusividade térmica, comparação entre pontos.
 - Modelos: regressão tipo BELLS, rede neural (MLP), gradient boosting e condução de calor 1D, com treino nos
@@ -27,7 +27,6 @@ app.py                 painel (Streamlit)
 termico/gbd.py         leitura dos arquivos .GBD
 termico/entrada.py     leitura de .zip, .csv e .xlsx e união das campanhas
 termico/analise.py     análises e modelos
-dados/exemplo.csv.gz   dados já carregados (BREJ, 03 a 18/12/2026)
 scripts/               conversor offline (gbd_para_csv.py) e notebook do Colab
 ```
 
@@ -37,10 +36,6 @@ scripts/               conversor offline (gbd_para_csv.py) e notebook do Colab
 2. Acesse https://share.streamlit.io, entre com a conta do GitHub e clique em **Create app**.
 3. Escolha o repositório, a branch `main` e o arquivo `app.py`. Em *Advanced settings*, selecione Python 3.12.
 4. Clique em **Deploy**. O link gerado (`https://<nome>.streamlit.app`) abre sem login.
-
-Os dados que aparecem ao abrir o painel são todos os arquivos da pasta `dados/` (`.zip`, `.GBD`, `.csv`, `.xlsx`
-ou `.csv.gz`). Para deixar uma nova campanha fixa no painel, basta enviar o `.zip` dela para essa pasta no GitHub;
-o Streamlit atualiza o app sozinho.
 
 ## Rodar localmente
 

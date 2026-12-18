@@ -2,7 +2,6 @@
 
 O usuário envia o .zip com os arquivos .GBD (ou .csv / .xlsx já convertidos) e o painel é recalculado.
 """
-import gzip
 import hashlib
 import io
 from pathlib import Path
@@ -17,7 +16,6 @@ from termico.entrada import ler_arquivos
 
 st.set_page_config(page_title="Temperaturas no revestimento asfáltico", page_icon="🌡️", layout="wide")
 
-DADOS = Path(__file__).parent / "dados"   # tudo o que estiver aqui abre junto com o painel
 COR_AR = "#2166ac"
 COR_PROF = ["#7f2704", "#a63603", "#d94801", "#f16913", "#fd8d3c", "#fdae6b", "#fdd0a2", "#fee6ce"]
 COR_MOD = {"obs": "#1a1a1a", "lin_A": "#0072B2", "mlp_D": "#E69F00", "mlp_B": "#009E73", "fisico": "#CC79A7"}
@@ -40,17 +38,8 @@ def br(v, casas=1):
 # Leitura (com cache)
 # ----------------------------------------------------------------------------
 @st.cache_data(show_spinner="Lendo e convertendo os arquivos...")
-def carregar(arquivos, com_exemplo):
-    arqs = list(arquivos)
-    if com_exemplo or not arqs:
-        base = []
-        for f in sorted(DADOS.iterdir()):
-            if f.suffix.lower() == ".gz":
-                base.append((f.stem, gzip.decompress(f.read_bytes())))
-            elif f.suffix.lower() in (".zip", ".gbd", ".csv", ".xlsx"):
-                base.append((f.name, f.read_bytes()))
-        arqs = base + arqs
-    return ler_arquivos(arqs)
+def carregar(arquivos):
+    return ler_arquivos(list(arquivos))
 
 
 @st.cache_data(show_spinner="Calculando o perfil térmico...")
@@ -82,14 +71,25 @@ with st.sidebar:
                               accept_multiple_files=True,
                               help="Também aceita .GBD soltos, os .csv do conversor e o GBD_consolidado.xlsx. "
                                    "Vários arquivos são unidos em ordem cronológica e leituras repetidas são descartadas.")
-    com_exemplo = st.checkbox("Somar aos dados já carregados no painel (BREJ, 03 a 18/12/2026)", value=False,
-                              help="Marque para acrescentar uma nova campanha à série existente.")
     st.caption('Convenção dos canais: a anotação de cada sensor deve conter "C<ponto>-P<profundidade>" '
                '(ex.: BREJ-C1-P2.5) e a do ar, "AIR".')
 
 arquivos = tuple((f.name, f.getvalue()) for f in (envios or []))
+if not arquivos:
+    st.title("Temperaturas no revestimento asfáltico por profundidade")
+    st.markdown(
+        "Envie os dados do datalogger Graphtec GL840 na barra lateral para gerar o painel.\n\n"
+        "- **Formato:** o .zip com os arquivos .GBD (pode ter subpastas). Também são aceitos .GBD soltos, os .csv do "
+        "conversor e o GBD_consolidado.xlsx.\n"
+        "- **Várias campanhas:** envie todos os arquivos juntos. Eles são unidos em ordem cronológica e as leituras "
+        "repetidas são descartadas.\n"
+        "- **Privacidade:** os arquivos ficam só na sua sessão. Não são gravados no servidor nem vistos por outros "
+        "visitantes.\n\n"
+        "O painel mostra a série completa, o perfil diário, o mapa de calor, a onda térmica e a difusividade, os "
+        "modelos de previsão (regressão, rede neural e condução 1D) e permite baixar o consolidado em .xlsx ou .csv.")
+    st.stop()
 try:
-    df_total, avisos, lidos = carregar(arquivos, com_exemplo)
+    df_total, avisos, lidos = carregar(arquivos)
 except Exception as e:
     st.error(f"Não foi possível ler os arquivos: {e}")
     st.stop()
